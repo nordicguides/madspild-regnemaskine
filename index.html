@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madspild-regnemaskine: hvad koster den mad, der ryger i skraldespanden?</title>
+<meta name="description" content="Gratis regnemaskine: se, hvad den mad koster, der bliver smidt ud, og hvad en portion reelt koster, når kun en del bliver spist. Til måltidskasse og almindelige indkøb.">
+<meta name="robots" content="index, follow">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="inner"><p class="brand">Kassetjek</p><p class="tag">Regnestykker til måltidskasser</p></div></header>
+<main class="inner">
+<h1>Hvad koster madspild på aftensmaden?</h1>
+<p class="dek">Se, hvad de smidte portioner koster pr. uge og år, og hvad en spist portion reelt koster.</p>
+
+<p class="hint">Felterne viser eksempeltal. Brug dine egne tal for pris, portioner og spild.</p>
+<form id="f" class="tool two" onsubmit="return false">
+<label>Pris pr. portion (kr.)<input id="pp" inputmode="decimal" value="55"></label>
+<label>Portioner købt pr. uge<input id="po" inputmode="decimal" value="12"></label>
+<label>Andel, der bliver smidt ud (%)<input id="sp" inputmode="decimal" value="10"></label>
+<label>Uger pr. år<input id="uw" inputmode="decimal" value="48"></label>
+<label class="wide">Dit mål: andel spild (%)<input id="mp" inputmode="decimal" value="3"></label>
+<button type="button" id="go">Regn spild ud</button>
+</form>
+<div id="out" class="out" aria-live="polite"></div>
+
+<p>Den billigste portion på papiret er ikke nødvendigvis billig, hvis en stor del ender som affald. Regnemaskinen viser, hvad spild koster i kroner, og hvad en portion reelt koster, når kun en del bliver spist. Den kan bruges på måltidskasser og på almindelige indkøb. Læs også guiden <a href="https://maaltidskasserbob.dk/foerste-uge-med-maltidskasse-10-fejl-undgaa/">første uge med måltidskasse: 10 fejl du nemt kan undgå</a>.</p>
+<h2>Sådan bruger du den</h2>
+<ul><li>Skriv, hvad en portion koster, og hvor mange du køber pr. uge.</li><li>Skriv, hvor stor en del der ender i skraldespanden.</li><li>Se, hvad spildet koster pr. uge og år.</li><li>Sæt et mål for spild, og se hvad du kan spare.</li></ul>
+<h2>Hvorfor opstår spild?</h2>
+<p>Det sker ofte, når der bestilles til for mange aftener, eller når der pludselig kommer spontane aftaler, takeaway eller dage ude af huset. Start derfor med et lavt antal retter og justér efter en uge eller to.</p>
+<h2>Gør det nemt for dig selv</h2>
+<p>Hvis hverdagen er travl, kan <a href="https://maaltidskasserbob.dk/typer/nemme/">nemme måltidskasser</a> gøre det lettere at lave maden, så den faktisk bliver spist. Vil du lægge dine måltider om, kan du også se <a href="https://maaltidskasserbob.dk/typer/sunde/">sunde måltidskasser</a>.</p>
+<ul><li>Pak ud med det samme, og find kølevarerne først.</li><li>Brug det, der skal bruges hurtigt, først i ugen.</li><li>Lav plads i køleskabet, før kassen kommer.</li><li>Tjek fristerne, så du ikke får en kasse, du ikke kan nå.</li></ul>
+<p class="note">Regnemaskinen er et regneeksempel og bruger kun de tal, du selv skriver ind. Værdierne i felterne er eksempler og ikke priser eller statistikker fra nogen udbyder.</p>
+</main>
+<footer class="inner">Kassetjek &middot; Almen information om måltidskasser i Danmark</footer>
+<script>
+
+function $(id){return document.getElementById(id)}
+function num(id){var v=parseFloat(String($(id).value).replace(/\s/g,'').replace(',','.'));return isNaN(v)?0:v}
+var nf=new Intl.NumberFormat('da-DK',{maximumFractionDigits:0});
+var nf1=new Intl.NumberFormat('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1});
+var nf2=new Intl.NumberFormat('da-DK',{minimumFractionDigits:2,maximumFractionDigits:2});
+function kr(x){return nf.format(Math.round(x))+' kr.'}
+function kr2(x){return nf2.format(x)+' kr.'}
+function pct(x){return nf1.format(x)+' %'}
+function bind(ids,fn){ids.forEach(function(i){$(i).addEventListener('input',fn)});$('go').onclick=fn;fn()}
+
+
+function run(){
+ var pp=num('pp'),po=num('po'),sp=Math.min(100,Math.max(0,num('sp')))/100,uw=num('uw'),mp=Math.min(100,Math.max(0,num('mp')))/100;
+ var total=pp*po, waste=total*sp, eaten=po*(1-sp);
+ var real=eaten>0?total/eaten:0, goalw=total*mp, save=waste-goalw;
+ var h='<div class="cards"><div class="c"><span>Smidt ud pr. uge</span><b>'+kr(waste)+'</b><small>'+nf1.format(po*sp)+' portioner</small></div>'
+ +'<div class="c"><span>Smidt ud pr. år</span><b>'+kr(waste*uw)+'</b><small>'+nf.format(uw)+' uger</small></div>'
+ +'<div class="c"><span>Reel pris pr. spist portion</span><b>'+kr2(real)+'</b><small>mod '+kr2(pp)+' pr. købt portion</small></div></div>'
+ +'<div class="bar"><span>Spild i dag: '+pct(sp*100)+'</span><i style="width:'+sp*100+'%"></i></div><div class="bar"><span>Dit mål: '+pct(mp*100)+'</span><i style="width:'+mp*100+'%"></i></div>';
+ h+=(save>0.5?'<p>Når du når dit mål, sparer du cirka '+kr(save)+' pr. uge og '+kr(save*uw)+' pr. år.</p>':'<p>Dit mål er højere end eller lig med dit nuværende spild.</p>');
+ $('out').innerHTML=h.replace(/kr\.\./g,'kr.')}
+bind(['pp','po','sp','uw','mp'],run);
+
+</script>
+</body>
+</html>
